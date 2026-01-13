@@ -1,3 +1,7 @@
+![Python](https://img.shields.io/badge/python-3.11+-blue.svg)
+![Tests](https://img.shields.io/badge/tests-51%20passing-brightgreen.svg)
+![Coverage](https://img.shields.io/badge/coverage-75%25-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 # MCP Evaluation Server
 
 A Model Context Protocol (MCP) evaluation server that validates agent actions against predefined test scenarios. This project demonstrates MCP server development expertise, agent action verification logic, and production-ready Python code.
