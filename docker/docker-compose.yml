@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mcp-evaluation-server
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Mount source code for development
+      - ../src:/app/src
+      - ../tests:/app/tests
+      - ../examples:/app/examples
+      # Mount test files directory
+      - ../test_files:/app/test_files
+    networks:
+      - mcp-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Optional: Add a test runner service
+  test-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mcp-test-runner
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ../src:/app/src
+      - ../tests:/app/tests
+      - ../test_files:/app/test_files
+    networks:
+      - mcp-network
+    command: python -m pytest tests/ -v
+    profiles:
+      - test
+
+  # Optional: Example usage runner
+  example-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mcp-example-runner
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ../src:/app/src
+      - ../examples:/app/examples
+      - ../test_files:/app/test_files
+    networks:
+      - mcp-network
+    command: python examples/example_usage.py
+    profiles:
+      - example
+
+networks:
+  mcp-network:
+    driver: bridge
